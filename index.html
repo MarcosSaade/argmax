@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argmax: decisiones con datos para vendedores de Mercado Libre</title>
+<meta name="description" content="Argmax ayuda a vendedores de Mercado Libre a decidir precios, promociones, publicidad y envíos a Full con sus propios datos.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#f8fafc; --accent:#facc15; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; line-height:1.55; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+  header { padding:20px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:20px; }
+  .brand img { width:36px; height:36px; }
+  .hero { padding:56px 0 64px; }
+  .hero h1 { font-size:clamp(30px,5vw,46px); line-height:1.15; margin:0 0 16px; letter-spacing:-0.02em; }
+  .hero h1 em { font-style:normal; background:linear-gradient(transparent 62%, var(--accent) 62%); }
+  .hero p { font-size:19px; color:var(--muted); max-width:640px; margin:0; }
+  .tag { display:inline-block; font-size:13px; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 12px; margin-bottom:20px; }
+  section { padding:48px 0; border-top:1px solid var(--line); }
+  h2 { font-size:24px; margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .card { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  ul.plain { margin:0; padding-left:20px; color:var(--muted); }
+  ul.plain li { margin:6px 0; }
+  .math { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:2px 8px; color:var(--ink); }
+  footer { padding:32px 0 48px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+  footer a { color:inherit; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand"><img src="logo.png" alt="">Argmax</div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="tag">En desarrollo · uso privado con vendedores piloto</span>
+    <h1>El precio, la publicidad y el inventario que <em>maximizan tu ganancia</em>.</h1>
+    <p>Argmax conecta tu cuenta de Mercado Libre con tus costos reales y te dice qué conviene hacer: qué promociones aceptar, cuánto invertir en publicidad y qué mandar a Full. Tú apruebas cada cambio.</p>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Qué hace</h2>
+      <div class="grid">
+        <div class="card"><h3>Métricas diarias</h3><p>Ventas, visitas, conversión, publicidad y lo que realmente recibes, en un solo tablero para todas tus tiendas.</p></div>
+        <div class="card"><h3>Margen real por producto</h3><p>Lo que recibes menos costo, publicidad, cargos de Full y devoluciones.</p></div>
+        <div class="card"><h3>Promociones con piso de margen</h3><p>Revisa las ofertas que propone Mercado Libre y tus descuentos propios con las reglas de margen que tú defines, y los renueva a tiempo.</p></div>
+        <div class="card"><h3>Publicidad que sí vende</h3><p>Distribuye presupuesto y objetivos de ROAS según el margen de cada producto y las ventas que la publicidad realmente genera.</p></div>
+        <div class="card"><h3>Envíos a Full</h3><p>Plan de envío ordenado por producto, color y talla, que evita quedarte sin stock y pagar almacenamiento de más.</p></div>
+        <div class="card"><h3>Pídelo en español</h3><p>“Pon estos artículos con descuento sin bajar del 10% de margen.” El asistente prepara los cambios y tú los confirmas.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Cómo cuidamos tu cuenta</h2>
+      <ul class="plain">
+        <li>Solo trabaja con cuentas cuyo dueño la autoriza en Mercado Libre (OAuth). No pedimos ni guardamos contraseñas.</li>
+        <li>Ningún cambio se aplica sin tu aprobación o una regla que tú configuraste.</li>
+        <li>Cada cambio queda registrado: qué se cambió, cuándo y por qué.</li>
+        <li>Tus datos son tuyos: no se venden ni se comparten con terceros.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>¿Por qué “Argmax”?</h2>
+      <p style="color:var(--muted);max-width:680px;margin:0">En matemáticas, <span class="math">argmax</span> es el valor que hace máxima una función. Aquí, la función es tu ganancia, y los valores son tus precios, tu publicidad y tu inventario.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Argmax · Hecho en México · <a href="https://github.com/MarcosSaade/argmax">GitHub</a>
+</footer>
+</body>
+</html>
