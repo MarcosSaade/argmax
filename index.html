@@ -4,82 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Argmax: decisiones con datos para vendedores de Mercado Libre</title>
-<meta name="description" content="Argmax ayuda a vendedores de Mercado Libre a decidir precios, promociones, publicidad y envíos a Full con sus propios datos.">
+<meta name="description" content="Argmax ayuda a vendedores de Mercado Libre a decidir precios, promociones, publicidad y envíos a Full con sus propios datos y sus costos reales.">
+<meta property="og:title" content="Argmax">
+<meta property="og:description" content="El precio, la publicidad y el inventario que maximizan tu ganancia en Mercado Libre.">
+<meta property="og:image" content="https://marcossaade.github.io/argmax/logo-1024.png">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#f8fafc; --accent:#facc15; }
+  :root {
+    --ink:#0f172a; --ink-2:#1e293b; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc;
+    --accent:#facc15; --accent-ink:#713f12; --good:#16a34a; --good-bg:#dcfce7; --bad:#dc2626; --bad-bg:#fee2e2; --warn-bg:#fef9c3;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; line-height:1.55; }
-  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
-  header { padding:20px 0; }
-  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:20px; }
-  .brand img { width:36px; height:36px; }
-  .hero { padding-top:56px; padding-bottom:64px; }
-  .hero h1 { font-size:clamp(30px,5vw,46px); line-height:1.15; margin:0 0 16px; letter-spacing:-0.02em; }
-  .hero h1 em { font-style:normal; background:linear-gradient(transparent 62%, var(--accent) 62%); }
-  .hero p { font-size:19px; color:var(--muted); max-width:640px; margin:0; }
-  .tag { display:inline-block; font-size:13px; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 12px; margin-bottom:20px; }
-  section { padding:48px 0; border-top:1px solid var(--line); }
-  h2 { font-size:24px; margin:0 0 24px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
-  .card { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:20px; }
-  .card h3 { margin:0 0 6px; font-size:17px; }
-  .card p { margin:0; color:var(--muted); font-size:15px; }
-  ul.plain { margin:0; padding-left:20px; color:var(--muted); }
-  ul.plain li { margin:6px 0; }
-  .math { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:2px 8px; color:var(--ink); }
-  footer { padding:32px 0 48px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
-  footer a { color:inherit; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+
+  /* nav */
+  nav { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.85); backdrop-filter:saturate(180%) blur(12px); border-bottom:1px solid transparent; }
+  nav.scrolled { border-bottom-color:var(--line); }
+  nav .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-.02em; text-decoration:none; }
+  .brand img { width:32px; height:32px; border-radius:8px; }
+  .navlinks { display:flex; gap:28px; font-size:14px; font-weight:500; color:var(--muted); }
+  .navlinks a { text-decoration:none; } .navlinks a:hover { color:var(--ink); }
+  @media (max-width:720px){ .navlinks { display:none; } }
+
+  /* hero */
+  .hero { position:relative; overflow:hidden; background:radial-gradient(1200px 500px at 80% -10%, #fef9c3 0%, transparent 60%), radial-gradient(900px 500px at -10% 20%, #e0f2fe 0%, transparent 55%); }
+  .hero .wrap { display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; padding-top:72px; padding-bottom:96px; }
+  @media (max-width:900px){ .hero .wrap { grid-template-columns:1fr; padding-top:48px; padding-bottom:64px; } }
+  .pill { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--ink-2); background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 14px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+  .pill .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px #fef08a; }
+  h1 { font-size:clamp(36px,5.4vw,58px); line-height:1.05; letter-spacing:-.035em; margin:22px 0 20px; font-weight:800; }
+  h1 .hl { position:relative; white-space:nowrap; }
+  h1 .hl::after { content:""; position:absolute; left:-2px; right:-2px; bottom:.08em; height:.32em; background:var(--accent); z-index:-1; border-radius:3px; }
+  .lead { font-size:19px; color:var(--muted); max-width:560px; margin:0 0 32px; }
+  .ctas { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:15px; padding:12px 20px; border-radius:10px; text-decoration:none; transition:transform .15s, box-shadow .15s; }
+  .btn-primary { background:var(--ink); color:#fff; box-shadow:0 6px 20px -6px rgba(15,23,42,.5); }
+  .btn-primary:hover { transform:translateY(-1px); }
+  .btn-ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
+  .btn-ghost:hover { border-color:#cbd5e1; }
+
+  /* product mock */
+  .mock { background:#fff; border:1px solid var(--line); border-radius:18px; box-shadow:0 30px 60px -20px rgba(15,23,42,.25), 0 8px 20px -8px rgba(15,23,42,.12); overflow:hidden; }
+  .mock-top { display:flex; align-items:center; gap:6px; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--soft); }
+  .mock-top i { width:10px; height:10px; border-radius:50%; background:#e2e8f0; display:block; }
+  .mock-top span { margin-left:10px; font-size:12px; color:var(--muted); font-weight:500; }
+  .mock-body { padding:18px; display:grid; gap:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .kpi { border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .kpi small { display:block; font-size:11px; color:var(--muted); font-weight:500; }
+  .kpi b { font-size:18px; letter-spacing:-.02em; }
+  .kpi em { font-style:normal; font-size:11px; font-weight:600; color:var(--good); margin-left:4px; }
+  .chat { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:12px; display:grid; gap:10px; font-size:13px; }
+  .msg { max-width:88%; padding:9px 12px; border-radius:12px; }
+  .msg.me { justify-self:end; background:var(--ink); color:#fff; border-bottom-right-radius:4px; }
+  .msg.ai { background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px dashed var(--line); font-size:12.5px; }
+  .row:first-of-type { border-top:0; }
+  .tag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .tag.ok { background:var(--good-bg); color:var(--good); } .tag.no { background:var(--bad-bg); color:var(--bad); }
+  .approve { display:flex; gap:8px; margin-top:6px; }
+  .approve span { font-size:12px; font-weight:600; padding:6px 10px; border-radius:8px; }
+  .approve .y { background:var(--ink); color:#fff; } .approve .n { border:1px solid var(--line); }
+  .mock-note { font-size:11px; color:var(--muted); text-align:center; padding:0 0 12px; }
+
+  /* sections */
+  section { padding:96px 0; }
+  .eyebrow { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#a16207; margin:0 0 10px; }
+  h2 { font-size:clamp(28px,3.6vw,40px); line-height:1.15; letter-spacing:-.03em; margin:0 0 14px; font-weight:800; }
+  .sub { color:var(--muted); font-size:18px; max-width:640px; margin:0 0 48px; }
+  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .features { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:600px){ .features { grid-template-columns:1fr; } }
+  .feature { border:1px solid var(--line); border-radius:16px; padding:24px; background:#fff; transition:box-shadow .2s, transform .2s; }
+  .feature:hover { box-shadow:0 12px 30px -12px rgba(15,23,42,.18); transform:translateY(-2px); }
+  .icon { width:42px; height:42px; border-radius:11px; background:var(--ink); display:grid; place-items:center; margin-bottom:16px; }
+  .icon svg { width:22px; height:22px; stroke:var(--accent); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .feature h3 { margin:0 0 6px; font-size:17px; letter-spacing:-.01em; }
+  .feature p { margin:0; color:var(--muted); font-size:15px; }
+
+  .steps-bg { background:var(--soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; counter-reset:s; }
+  @media (max-width:800px){ .steps { grid-template-columns:1fr; } }
+  .step { position:relative; padding:28px 24px 24px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .step::before { counter-increment:s; content:counter(s); position:absolute; top:-16px; left:24px; width:32px; height:32px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-weight:800; display:grid; place-items:center; font-size:15px; }
+  .step h3 { margin:6px 0 6px; font-size:17px; } .step p { margin:0; color:var(--muted); font-size:15px; }
+
+  .trust { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:start; }
+  @media (max-width:800px){ .trust { grid-template-columns:1fr; } }
+  .checks { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+  .checks li { display:flex; gap:12px; align-items:flex-start; font-size:16px; }
+  .checks svg { flex:none; width:22px; height:22px; margin-top:2px; }
+
+  .math { background:var(--ink); color:#e2e8f0; border-radius:24px; padding:56px; display:grid; grid-template-columns:1fr auto; gap:40px; align-items:center; position:relative; overflow:hidden; }
+  @media (max-width:800px){ .math { grid-template-columns:1fr; padding:36px; } }
+  .math h2 { color:#fff; }
+  .math p { color:#cbd5e1; font-size:17px; margin:0; max-width:560px; }
+  .formula { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:clamp(18px,2.4vw,24px); color:#fff; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:20px 24px; white-space:nowrap; }
+  .formula .y { color:var(--accent); }
+
+  footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--muted); font-size:14px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center; }
+  footer .brand { font-size:16px; color:var(--ink); } footer .brand img { width:24px; height:24px; border-radius:6px; }
 </style>
 </head>
 <body>
-<header class="wrap">
-  <div class="brand"><img src="logo.png" alt="">Argmax</div>
-</header>
 
-<main>
-  <div class="wrap hero">
-    <span class="tag">En desarrollo · uso privado con vendedores piloto</span>
-    <h1>El precio, la publicidad y el inventario que <em>maximizan tu ganancia</em>.</h1>
-    <p>Argmax conecta tu cuenta de Mercado Libre con tus costos reales y te dice qué conviene hacer: qué promociones aceptar, cuánto invertir en publicidad y qué mandar a Full. Tú apruebas cada cambio.</p>
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.png" alt="">Argmax</a>
+    <div class="navlinks">
+      <a href="#funciones">Funciones</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#seguridad">Seguridad</a>
+    </div>
   </div>
+</nav>
 
-  <section>
-    <div class="wrap">
-      <h2>Qué hace</h2>
-      <div class="grid">
-        <div class="card"><h3>Métricas diarias</h3><p>Ventas, visitas, conversión, publicidad y lo que realmente recibes, en un solo tablero para todas tus tiendas.</p></div>
-        <div class="card"><h3>Margen real por producto</h3><p>Lo que recibes menos costo, publicidad, cargos de Full y devoluciones.</p></div>
-        <div class="card"><h3>Promociones con piso de margen</h3><p>Revisa las ofertas que propone Mercado Libre y tus descuentos propios con las reglas de margen que tú defines, y los renueva a tiempo.</p></div>
-        <div class="card"><h3>Publicidad que sí vende</h3><p>Distribuye presupuesto y objetivos de ROAS según el margen de cada producto y las ventas que la publicidad realmente genera.</p></div>
-        <div class="card"><h3>Envíos a Full</h3><p>Plan de envío ordenado por producto, color y talla, que evita quedarte sin stock y pagar almacenamiento de más.</p></div>
-        <div class="card"><h3>Pídelo en español</h3><p>“Pon estos artículos con descuento sin bajar del 10% de margen.” El asistente prepara los cambios y tú los confirmas.</p></div>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill"><span class="dot"></span>Para vendedores de Mercado Libre México</span>
+      <h1>El precio, la publicidad y el inventario que <span class="hl">maximizan</span> tu ganancia.</h1>
+      <p class="lead">Argmax une los datos de tu cuenta de Mercado Libre con tus costos reales y te dice qué conviene hacer: qué promociones aceptar, cuánto invertir en publicidad y qué mandar a Full. Tú apruebas cada cambio.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#funciones">Ver funciones
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#seguridad">Cómo cuidamos tu cuenta</a>
       </div>
     </div>
-  </section>
 
-  <section>
-    <div class="wrap">
-      <h2>Cómo cuidamos tu cuenta</h2>
-      <ul class="plain">
-        <li>Solo trabaja con cuentas cuyo dueño la autoriza en Mercado Libre (OAuth). No pedimos ni guardamos contraseñas.</li>
-        <li>Ningún cambio se aplica sin tu aprobación o una regla que tú configuraste.</li>
-        <li>Cada cambio queda registrado: qué se cambió, cuándo y por qué.</li>
-        <li>Tus datos son tuyos: no se venden ni se comparten con terceros.</li>
-      </ul>
+    <div class="mock" aria-label="Vista de ejemplo de Argmax">
+      <div class="mock-top"><i></i><i></i><i></i><span>Argmax · Resumen de hoy</span></div>
+      <div class="mock-body">
+        <div class="kpis">
+          <div class="kpi"><small>Ventas (7 días)</small><b>$98,400</b><em>+6%</em></div>
+          <div class="kpi"><small>Margen real</small><b>21.4%</b><em>+1.2</em></div>
+          <div class="kpi"><small>Costo publicidad</small><b>8.9%</b><em>−0.7</em></div>
+        </div>
+        <div class="chat">
+          <div class="msg me">Revisa las ofertas relámpago de hoy. No aceptes nada abajo del 12% de margen.</div>
+          <div class="msg ai">
+            Encontré 4 ofertas nuevas:
+            <div class="row"><span>Playera básica · recibes $58</span><span class="tag ok">15% · aceptar</span></div>
+            <div class="row"><span>Pijama infantil · recibes $96</span><span class="tag ok">18% · aceptar</span></div>
+            <div class="row"><span>Playera rayas · recibes $41</span><span class="tag no">4% · rechazar</span></div>
+            <div class="approve"><span class="y">Aprobar cambios</span><span class="n">Revisar</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mock-note">Vista de ejemplo con datos ilustrativos</div>
     </div>
-  </section>
+  </div>
+</header>
 
-  <section>
-    <div class="wrap">
-      <h2>¿Por qué “Argmax”?</h2>
-      <p style="color:var(--muted);max-width:680px;margin:0">En matemáticas, <span class="math">argmax</span> es el valor que hace máxima una función. Aquí, la función es tu ganancia, y los valores son tus precios, tu publicidad y tu inventario.</p>
+<section id="funciones">
+  <div class="wrap">
+    <p class="eyebrow">Funciones</p>
+    <h2>Todo lo que hoy haces a mano, con números.</h2>
+    <p class="sub">Menos tiempo en hojas de cálculo y pestañas de Mercado Libre, más decisiones basadas en tu margen real.</p>
+    <div class="features">
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3>Métricas diarias</h3>
+        <p>Ventas, visitas, conversión, publicidad y lo que realmente recibes, en un solo tablero para todas tus tiendas.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Margen real por producto</h3>
+        <p>Lo que recibes menos costo de fabricación, publicidad, cargos de Full y devoluciones.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div>
+        <h3>Promociones con piso de margen</h3>
+        <p>Revisa las ofertas que propone Mercado Libre y tus descuentos propios con tus reglas de margen, y los renueva a tiempo.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></div>
+        <h3>Publicidad que sí vende</h3>
+        <p>Reparte presupuesto y objetivos de ROAS según el margen de cada producto y las ventas que la publicidad realmente genera.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+        <h3>Envíos a Full</h3>
+        <p>Plan de envío ordenado por producto, color y talla, que evita quedarte sin stock y pagar almacenamiento de más.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Pídelo en español</h3>
+        <p>“Pon estos artículos con descuento sin bajar del 10% de margen.” El asistente prepara los cambios y tú los confirmas.</p>
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+</section>
 
-<footer class="wrap">
-  Argmax · Hecho en México · <a href="https://github.com/MarcosSaade/argmax">GitHub</a>
+<section id="como-funciona" class="steps-bg">
+  <div class="wrap">
+    <p class="eyebrow">Cómo funciona</p>
+    <h2>Tres pasos, y tú siempre decides.</h2>
+    <p class="sub">Argmax propone; nada cambia en tu cuenta sin tu aprobación o una regla que tú definiste.</p>
+    <div class="steps">
+      <div class="step"><h3>Conecta tu cuenta</h3><p>Autorizas a Argmax desde Mercado Libre. Sin compartir contraseñas, y puedes revocar el acceso cuando quieras.</p></div>
+      <div class="step"><h3>Agrega tus costos</h3><p>Sube tu lista de costos por producto para calcular el margen real de cada venta, promoción y campaña.</p></div>
+      <div class="step"><h3>Revisa y aprueba</h3><p>Recibe recomendaciones claras con su porqué. Apruebas con un clic o pides cambios en español.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="seguridad">
+  <div class="wrap trust">
+    <div>
+      <p class="eyebrow">Seguridad y privacidad</p>
+      <h2>Tu cuenta y tus datos, bajo tu control.</h2>
+      <p class="sub" style="margin-bottom:0">Argmax usa la API oficial de Mercado Libre con autorización del dueño de la cuenta, y solo accede a los datos que necesita para recomendarte.</p>
+    </div>
+    <ul class="checks">
+      <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#dcfce7"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Conexión con OAuth oficial de Mercado Libre. No pedimos ni guardamos contraseñas.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#dcfce7"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ningún cambio se aplica sin tu aprobación o una regla que tú configuraste.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#dcfce7"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cada cambio queda registrado: qué se cambió, cuándo y por qué.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#dcfce7"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tus datos son tuyos: no se venden ni se comparten con terceros.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#dcfce7"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Puedes revocar el acceso en cualquier momento desde tu cuenta de Mercado Libre.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="math">
+      <div>
+        <p class="eyebrow" style="color:var(--accent)">¿Por qué “Argmax”?</p>
+        <h2>El punto donde tu ganancia es máxima.</h2>
+        <p>En matemáticas, <em>argmax</em> es el valor que hace máxima una función. Aquí la función es tu ganancia, y los valores que buscamos son tus precios, tu publicidad y tu inventario.</p>
+      </div>
+      <div class="formula">argmax<sub>x</sub> <span class="y">ganancia</span>(x)</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.png" alt="">Argmax</a>
+    <span>En desarrollo · uso privado con vendedores piloto · Hecho en México · <a href="https://github.com/MarcosSaade/argmax">GitHub</a></span>
+  </div>
 </footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive:true });
+</script>
 </body>
 </html>
